@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRIS 15 Năm — Nối Dòng Chảy Sáng Tạo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0A0F2E;
+    --bg-panel:#111A44;
+    --pipe-empty:#25334A;
+    --blocked:#182236;
+    --flow-cyan:#2FE0FF;
+    --flow-cyan-soft: rgba(47,224,255,0.35);
+    --iris-teal:#22C7A9;
+    --iris-blue:#2E6BE6;
+    --warn-amber:#FFB020;
+    --success-gold:#FFD166;
+    --text-hi:#EAF1FB;
+    --text-mid:#8FA3C2;
+    --text-low:#5C6E8C;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(34,199,169,0.10), transparent 45%),
+      radial-gradient(ellipse at 100% 110%, rgba(46,107,230,0.10), transparent 40%),
+      var(--bg-deep);
+    color:var(--text-hi);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:32px 16px 48px;
+  }
+  .brand-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .confetti-layer{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:9999;
+  }
+  .confetti-piece{
+    position:absolute;
+    top:-24px;
+    border-radius:2px;
+    animation:confettiFall linear forwards;
+  }
+  @keyframes confettiFall{
+    to{ transform:translateY(112vh) rotate(540deg); opacity:0.55; }
+  }
+  .brand-logo{ display:block; }
+  .brand-word{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:0.02em;
+    color:var(--text-hi);
+    line-height:1;
+  }
+  .brand-tagline{
+    font-family:'Inter', sans-serif;
+    font-size:11px;
+    color:var(--text-mid);
+    letter-spacing:0.02em;
+    margin-top:2px;
+  }
+  .brand-badge{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:5px 12px 5px 8px;
+    border-radius:999px;
+    background:linear-gradient(135deg, rgba(34,199,169,0.16), rgba(46,107,230,0.16));
+    border:1px solid rgba(34,199,169,0.35);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:var(--iris-teal);
+    text-transform:uppercase;
+    margin-left:4px;
+  }
+  .brand-badge b{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:13px;
+    color:var(--text-hi);
+    letter-spacing:0;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    color:var(--flow-cyan);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(22px, 4vw, 32px);
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+    text-align:center;
+  }
+  .sub{
+    color:var(--text-mid);
+    font-size:14px;
+    text-align:center;
+    max-width:520px;
+    margin:0 0 20px;
+    line-height:1.5;
+  }
+  .hud{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .timer-ring-wrap{
+    position:relative;
+    width:56px;
+    height:56px;
+  }
+  .timer-ring-wrap svg{ transform:rotate(-90deg); }
+  .timer-track{ stroke:var(--pipe-empty); }
+  .timer-bar{
+    stroke:var(--warn-amber);
+    stroke-linecap:round;
+    transition:stroke-dashoffset 1s linear, stroke 0.3s;
+  }
+  .timer-num{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:15px;
+    color:var(--warn-amber);
+  }
+  .hud-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:var(--text-low);
+    text-transform:uppercase;
+  }
+  .board-wrap{
+    position:relative;
+    background:var(--bg-panel);
+    border-radius:18px;
+    padding:20px;
+    box-shadow:0 0 0 1px rgba(255,255,255,0.04), 0 20px 60px rgba(0,0,0,0.35);
+  }
+  svg.board{ display:block; }
+  .pipe-slot{ cursor:pointer; }
+  .pipe-slot .tube-outer{
+    stroke:url(#steelGrad);
+    stroke-width:26;
+    fill:none;
+    stroke-linecap:butt;
+    stroke-linejoin:round;
+  }
+  .pipe-slot .tube-rim{
+    stroke:#0c1626;
+    stroke-width:30;
+    fill:none;
+    stroke-linecap:butt;
+    stroke-linejoin:round;
+  }
+  .pipe-slot .tube-inner{
+    stroke:#141d2c;
+    stroke-width:13;
+    fill:none;
+    stroke-linecap:butt;
+    stroke-linejoin:round;
+    transition:stroke 0.3s;
+  }
+  .pipe-slot.solved .tube-inner{
+    stroke:url(#waterGrad);
+    stroke-dasharray:6 5;
+    animation:flowMove 0.5s linear infinite;
+    filter:drop-shadow(0 0 5px var(--flow-cyan-soft));
+  }
+  .tube-inner.fork-lit{
+    stroke:url(#waterGrad);
+    stroke-dasharray:6 5;
+    animation:flowMove 0.5s linear infinite;
+    filter:drop-shadow(0 0 5px var(--flow-cyan-soft));
+  }
+  @keyframes flowMove{ from{ stroke-dashoffset:22; } to{ stroke-dashoffset:0; } }
+  .pipe-slot .flange{
+    fill:url(#flangeGrad);
+    stroke:#0c1626;
+    stroke-width:2;
+  }
+  .pipe-slot .bolt{ fill:#0c1626; }
+  .pipe-slot:hover .tube-inner{ stroke:#243349; }
+  .pipe-slot.solved:hover .tube-inner{ stroke:url(#waterGrad); }
+  .node-plug-body{ fill:url(#steelGrad); stroke:#0c1626; stroke-width:2; }
+  .node-plug-face{ fill:#141d2c; stroke:#0c1626; stroke-width:2; }
+  .node-plug-face.solved{ fill:#0b3a44; }
+  .node-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.06em;
+    fill:var(--text-mid);
+    text-transform:uppercase;
+  }
+  .node-label.solved{ fill: var(--success-gold); }
+  .flow-track{ fill:none; stroke:none; }
+  .spark{ filter:drop-shadow(0 0 8px var(--flow-cyan)); }
+
+  .footer{
+    margin-top:22px;
+    text-align:center;
+    min-height:70px;
+    max-width:520px;
+  }
+  .msg{
+    font-size:14px;
+    color:var(--text-mid);
+    line-height:1.6;
+  }
+  .msg.success{ color:var(--success-gold); }
+  .msg.fail{ color:var(--warn-amber); }
+  button{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    background:transparent;
+    color:var(--text-hi);
+    border:1px solid rgba(255,255,255,0.15);
+    padding:10px 22px;
+    border-radius:10px;
+    cursor:pointer;
+    margin-top:14px;
+    transition:border-color 0.2s, background 0.2s;
+  }
+  button:hover{ border-color:var(--flow-cyan); background:rgba(47,224,255,0.08); }
+
+  .hint-btn{
+    margin-top:0;
+    padding:8px 16px;
+    font-size:13px;
+    border-color:rgba(255,209,102,0.35);
+    color:var(--success-gold);
+  }
+  .hint-btn:hover{ border-color:var(--success-gold); background:rgba(255,209,102,0.1); }
+  .hint-btn:disabled{
+    opacity:0.35;
+    cursor:not-allowed;
+    color:var(--text-low);
+    border-color:rgba(255,255,255,0.1);
+  }
+  .hint-btn:disabled:hover{ background:transparent; }
+
+  .pipe-slot.hint-flash .tube-outer{
+    stroke:url(#waterGrad);
+    animation:hintPulse 0.9s ease-out;
+  }
+  .pipe-slot.hint-flash .flange{
+    animation:hintFlangeGlow 0.9s ease-out;
+  }
+  @keyframes hintPulse{
+    0%{ filter:drop-shadow(0 0 10px var(--success-gold)); }
+    100%{ filter:none; }
+  }
+  @keyframes hintFlangeGlow{
+    0%{ filter:drop-shadow(0 0 8px var(--success-gold)); }
+    100%{ filter:none; }
+  }
+
+  .overlay{
+    position:absolute;
+    inset:0;
+    background:rgba(8,13,24,0.72);
+    backdrop-filter:blur(2px);
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.3s;
+  }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+  .overlay-card{ text-align:center; padding:20px; }
+  .overlay-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:20px;
+    margin-bottom:6px;
+  }
+  .overlay-title.fail{ color:var(--warn-amber); }
+  .overlay-title.success{ color:var(--success-gold); }
+</style>
+</head>
+<body>
+
+  <div id="confettiLayer" class="confetti-layer"></div>
+
+  <div class="brand-header">
+    <svg class="brand-logo" width="34" height="34" viewBox="0 0 34 34">
+      <defs>
+        <linearGradient id="brandMarkGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#22C7A9"/>
+          <stop offset="100%" stop-color="#2E6BE6"/>
+        </linearGradient>
+      </defs>
+      <polygon points="4,4 18,4 4,18" fill="url(#brandMarkGrad)"/>
+      <polygon points="30,30 16,30 30,16" fill="url(#brandMarkGrad)" opacity="0.55"/>
+      <polygon points="18,16 30,4 30,16 18,28" fill="url(#brandMarkGrad)"/>
+    </svg>
+    <div>
+      <div class="brand-word">IRIS</div>
+      <div class="brand-tagline">Chung một nhịp đập · Chia sẻ thành công</div>
+    </div>
+    <div class="brand-badge"><b>15</b> NĂM IRIS · 2011–2026</div>
+  </div>
+
+  <div class="eyebrow">Chữ I — Innovation</div>
+  <h1>Nối Dòng Chảy Sáng Tạo</h1>
+  <p class="sub">Xoay các đoạn ống để khơi thông luồng chảy — mọi ô trên bàn cờ đều có ống, nhưng chỉ một số ống thực sự nối được từ Khủng hoảng đến Giải pháp. Có nhiều nhánh khác nhau để hoàn thành, chỉ cần thông một nhánh trước khi hết giờ.</p>
+
+  <div class="hud">
+    <div class="timer-ring-wrap">
+      <svg width="56" height="56" viewBox="0 0 56 56">
+        <circle class="timer-track" cx="28" cy="28" r="24" fill="none" stroke-width="5"></circle>
+        <circle id="timerBar" class="timer-bar" cx="28" cy="28" r="24" fill="none" stroke-width="5"
+          stroke-dasharray="150.8" stroke-dashoffset="0"></circle>
+      </svg>
+      <div class="timer-num" id="timerNum">120</div>
+    </div>
+    <div class="hud-label">Thời gian còn lại</div>
+    <button id="hintBtn" class="hint-btn">💡 Gợi ý (<span id="hintCount">6</span>)</button>
+  </div>
+
+  <div class="board-wrap">
+    <svg class="board" id="board" width="1000" height="600" viewBox="0 0 1000 600"></svg>
+    <div class="overlay" id="overlay">
+      <div class="overlay-card">
+        <div class="overlay-title" id="overlayTitle">Hết giờ</div>
+        <div class="msg" id="overlayMsg" style="max-width:340px;"></div>
+        <button id="retryBtn">Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="msg" id="statusMsg">Nhấn vào từng đoạn ống để xoay 90°.</div>
+  </div>
+
+<script>
+"use strict";
+// ============================================================================
+// Nối Dòng Chảy Sáng Tạo — IRIS 15 Năm
+// TypeScript source. Compile with `tsc` (see tsconfig.json) and inline the
+// output into the game's <script> tag, or bundle it however your build
+// pipeline prefers (Vite/webpack/esbuild all accept this file as-is).
+// ============================================================================
+(function () {
+    const SVGNS = 'http://www.w3.org/2000/svg';
+    function mustGet(id) {
+        const el = document.getElementById(id);
+        if (!el)
+            throw new Error(`Missing required element #${id}`);
+        return el;
+    }
+    const board = mustGet('board');
+    const gridOriginX = 110, gridOriginY = 70, cellSize = 100;
+    const GRID_ROWS = 5, GRID_COLS = 8;
+    const DIRS = ['up', 'right', 'down', 'left']; // clockwise order
+    const DIR_VEC = {
+        up: { x: 0, y: -1 },
+        right: { x: 1, y: 0 },
+        down: { x: 0, y: 1 },
+        left: { x: -1, y: 0 },
+    };
+    const OPPOSITE = {
+        up: 'down', down: 'up', left: 'right', right: 'left',
+    };
+    // shape -> openings at rotation step 0 (rotating shifts every direction the same amount)
+    const SHAPES = {
+        straight: ['up', 'down'],
+        corner: ['up', 'right'],
+        tjunc: ['up', 'right', 'down'],
+    };
+    const DECOY_SHAPES = ['straight', 'corner', 'tjunc'];
+    // Two fully independent, winding routes — they never share a cell.
+    // Route A zigzags through rows 0-1, Route B mirrors it through rows 3-4.
+    // Row 2 is left as a plain decoy divider between them.
+    const BRANCH_ROWS = [1, 3]; // row at which each branch touches col 0 / col (GRID_COLS-1)
+    const cellDefs = [
+        // Route A (upper): (1,0) -> ... -> (1,7)
+        { row: 1, col: 0, shape: 'straight' },
+        { row: 1, col: 1, shape: 'corner' },
+        { row: 0, col: 1, shape: 'corner' },
+        { row: 0, col: 2, shape: 'corner' },
+        { row: 1, col: 2, shape: 'corner' },
+        { row: 1, col: 3, shape: 'corner' },
+        { row: 0, col: 3, shape: 'corner' },
+        { row: 0, col: 4, shape: 'corner' },
+        { row: 1, col: 4, shape: 'corner' },
+        { row: 1, col: 5, shape: 'corner' },
+        { row: 0, col: 5, shape: 'corner' },
+        { row: 0, col: 6, shape: 'corner' },
+        { row: 1, col: 6, shape: 'corner' },
+        { row: 1, col: 7, shape: 'straight' },
+        // Route B (lower): (3,0) -> ... -> (3,7)
+        { row: 3, col: 0, shape: 'straight' },
+        { row: 3, col: 1, shape: 'corner' },
+        { row: 4, col: 1, shape: 'corner' },
+        { row: 4, col: 2, shape: 'corner' },
+        { row: 3, col: 2, shape: 'corner' },
+        { row: 3, col: 3, shape: 'corner' },
+        { row: 4, col: 3, shape: 'corner' },
+        { row: 4, col: 4, shape: 'corner' },
+        { row: 3, col: 4, shape: 'corner' },
+        { row: 3, col: 5, shape: 'corner' },
+        { row: 4, col: 5, shape: 'corner' },
+        { row: 4, col: 6, shape: 'corner' },
+        { row: 3, col: 6, shape: 'corner' },
+        { row: 3, col: 7, shape: 'straight' },
+    ];
+    const cellIndexByKey = {};
+    cellDefs.forEach((c, i) => { cellIndexByKey[`${c.row},${c.col}`] = i; });
+    // The exact intended coordinate order of each branch — used only to power
+    // the hint feature (the win-check itself stays purely BFS/connectivity based).
+    const ROUTE_SEQUENCES = [
+        [[1, 0], [1, 1], [0, 1], [0, 2], [1, 2], [1, 3], [0, 3], [0, 4], [1, 4], [1, 5], [0, 5], [0, 6], [1, 6], [1, 7]],
+        [[3, 0], [3, 1], [4, 1], [4, 2], [3, 2], [3, 3], [4, 3], [4, 4], [3, 4], [3, 5], [4, 5], [4, 6], [3, 6], [3, 7]],
+    ];
+    const BRANCH_CELL_IDXS = ROUTE_SEQUENCES.map(seq => seq.map(([r, c]) => cellIndexByKey[`${r},${c}`]));
+    const hintTargetDirs = {};
+    ROUTE_SEQUENCES.forEach(seq => {
+        seq.forEach(([r, c], i) => {
+            const idx = cellIndexByKey[`${r},${c}`];
+            let entryDir;
+            let exitDir;
+            if (i === 0) {
+                entryDir = 'left';
+            }
+            else {
+                const [pr, pc] = seq[i - 1];
+                const dr = r - pr, dc = c - pc;
+                entryDir = dr === -1 ? 'down' : dr === 1 ? 'up' : dc === -1 ? 'right' : 'left';
+            }
+            if (i === seq.length - 1) {
+                exitDir = 'right';
+            }
+            else {
+                const [nr, nc] = seq[i + 1];
+                const dr = nr - r, dc = nc - c;
+                exitDir = dr === -1 ? 'up' : dr === 1 ? 'down' : dc === -1 ? 'left' : 'right';
+            }
+            hintTargetDirs[idx] = [entryDir, exitDir];
+        });
+    });
+    // Every other cell on the board also gets a pipe — these decoys rotate just
+    // like real pieces but are never part of the connectivity graph, so no
+    // matter how they're rotated they can't actually be joined into a solution.
+    const decoyDefs = [];
+    for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+            if (cellIndexByKey[`${r},${c}`] === undefined) {
+                decoyDefs.push({
+                    row: r,
+                    col: c,
+                    shape: DECOY_SHAPES[Math.floor(Math.random() * DECOY_SHAPES.length)],
+                });
+            }
+        }
+    }
+    function cellCenter(row, col) {
+        return { x: gridOriginX + col * cellSize + cellSize / 2, y: gridOriginY + row * cellSize + cellSize / 2 };
+    }
+    function pointOnEdge(row, col, dir) {
+        const c = cellCenter(row, col);
+        const v = DIR_VEC[dir];
+        return { x: c.x + v.x * cellSize / 2, y: c.y + v.y * cellSize / 2 };
+    }
+    function rotateDir(dir, steps) {
+        const i = DIRS.indexOf(dir);
+        return DIRS[(i + steps + 8) % 4];
+    }
+    function openingsFor(shape, steps) {
+        return new Set(SHAPES[shape].map(d => rotateDir(d, steps)));
+    }
+    function currentOpenings(idx) {
+        return openingsFor(cellDefs[idx].shape, cellStates[idx].steps);
+    }
+    function isStraightThrough(openings) {
+        const arr = [...openings];
+        return arr.length === 2 && OPPOSITE[arr[0]] === arr[1];
+    }
+    function stepsForTarget(shape, targetDirs) {
+        const target = new Set(targetDirs);
+        for (let s = 0; s < 4; s++) {
+            const rotated = new Set(SHAPES[shape].map(d => rotateDir(d, s)));
+            if (rotated.size === target.size && [...rotated].every(d => target.has(d)))
+                return s;
+        }
+        return 0;
+    }
+    function isCellHintSolved(idx) {
+        const target = new Set(hintTargetDirs[idx]);
+        const rotated = currentOpenings(idx);
+        if (rotated.size !== target.size)
+            return false;
+        for (const d of rotated)
+            if (!target.has(d))
+                return false;
+        return true;
+    }
+    // ---------------------------------------------------------------------
+    // Game state
+    // ---------------------------------------------------------------------
+    let cellStates = []; // real network cells (indices match cellDefs)
+    let decoyStates = []; // decorative cells, never affect the win check
+    let solved = false;
+    let timeLeft = 120;
+    const TOTAL_TIME = 120;
+    const MAX_HINTS = 6;
+    const HINT_TIME_COST = 10;
+    let hintsRemaining = MAX_HINTS;
+    let timerInterval = null;
+    function randomizedState() {
+        return cellDefs.map(() => ({ steps: Math.floor(Math.random() * 4) }));
+    }
+    function randomizedDecoyState() {
+        return decoyDefs.map(() => ({ steps: Math.floor(Math.random() * 4) }));
+    }
+    function initState() {
+        let tries = 0;
+        do {
+            cellStates = randomizedState();
+            tries++;
+        } while (findRoute() && tries < 200);
+        decoyStates = randomizedDecoyState();
+        hintsRemaining = MAX_HINTS;
+        solved = false;
+    }
+    // BFS from the start plug through the network. Returns every cell currently
+    // reachable from the start (so water can visibly flow as far as the player
+    // has actually connected it), plus the full start->end route if solved.
+    function computeFlowState() {
+        const ENTRY_COL = 0, EXIT_COL = GRID_COLS - 1;
+        const entryIdxs = [], exitIdxs = [];
+        cellDefs.forEach((c, i) => {
+            if (c.col === ENTRY_COL)
+                entryIdxs.push(i);
+            if (c.col === EXIT_COL)
+                exitIdxs.push(i);
+        });
+        function neighborsOf(key) {
+            if (key === 'START') {
+                return entryIdxs
+                    .filter(i => currentOpenings(i).has('left'))
+                    .map((i) => `cell:${i}`);
+            }
+            if (key === 'END')
+                return [];
+            const idx = parseInt(key.slice(5), 10);
+            const cell = cellDefs[idx];
+            const opens = currentOpenings(idx);
+            const result = [];
+            opens.forEach(dir => {
+                const vec = DIR_VEC[dir];
+                const nkey = `${cell.row + vec.y},${cell.col + vec.x}`;
+                const nidx = cellIndexByKey[nkey];
+                if (nidx !== undefined && currentOpenings(nidx).has(OPPOSITE[dir])) {
+                    result.push(`cell:${nidx}`);
+                }
+            });
+            if (exitIdxs.includes(idx) && opens.has('right'))
+                result.push('END');
+            return result;
+        }
+        const visited = new Set(['START']);
+        const parent = {};
+        const queue = ['START'];
+        while (queue.length) {
+            const cur = queue.shift();
+            if (cur === 'END')
+                continue; // terminal node, nothing to expand
+            neighborsOf(cur).forEach(nb => {
+                if (!visited.has(nb)) {
+                    visited.add(nb);
+                    parent[nb] = cur;
+                    queue.push(nb);
+                }
+            });
+        }
+        const reachedCellIdxs = new Set([...visited]
+            .filter((k) => k.startsWith('cell:'))
+            .map(k => parseInt(k.slice(5), 10)));
+        let route = null;
+        if (visited.has('END')) {
+            route = [];
+            let k = 'END';
+            while (k !== undefined) {
+                route.unshift(k);
+                k = parent[k];
+            }
+        }
+        return { reachedCellIdxs, route };
+    }
+    function findRoute() {
+        return computeFlowState().route;
+    }
+    // ---------------------------------------------------------------------
+    // Rendering
+    // ---------------------------------------------------------------------
+    function svgEl(tag) {
+        return document.createElementNS(SVGNS, tag);
+    }
+    function drawDefs() {
+        const defs = svgEl('defs');
+        defs.innerHTML = `
+      <linearGradient id="steelGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="36" spreadMethod="repeat">
+        <stop offset="0%" stop-color="#8a97a8"/>
+        <stop offset="18%" stop-color="#4b5568"/>
+        <stop offset="42%" stop-color="#c9d3e0"/>
+        <stop offset="58%" stop-color="#8a97a8"/>
+        <stop offset="82%" stop-color="#3d4759"/>
+        <stop offset="100%" stop-color="#6b7688"/>
+      </linearGradient>
+      <linearGradient id="waterGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="30" spreadMethod="repeat">
+        <stop offset="0%" stop-color="#8ff2df"/>
+        <stop offset="50%" stop-color="#22C7A9"/>
+        <stop offset="100%" stop-color="#2E6BE6"/>
+      </linearGradient>
+      <radialGradient id="flangeGrad" cx="35%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="#c9d3e0"/>
+        <stop offset="55%" stop-color="#7c8798"/>
+        <stop offset="100%" stop-color="#404b5e"/>
+      </radialGradient>
+    `;
+        board.appendChild(defs);
+    }
+    function addBolts(g, cx, cy, r) {
+        for (let a = 0; a < 360; a += 90) {
+            const rad = a * Math.PI / 180;
+            const bx = cx + Math.cos(rad) * r;
+            const by = cy + Math.sin(rad) * r;
+            const bolt = svgEl('circle');
+            bolt.setAttribute('cx', String(bx));
+            bolt.setAttribute('cy', String(by));
+            bolt.setAttribute('r', '2.4');
+            bolt.setAttribute('class', 'bolt');
+            g.appendChild(bolt);
+        }
+    }
+    function renderPipeCell(row, col, shape, steps, opts) {
+        const c = cellCenter(row, col);
+        const openings = [...openingsFor(shape, steps)];
+        const g = svgEl('g');
+        g.setAttribute('class', 'pipe-slot' + (opts.solved ? ' solved' : ''));
+        if (opts.id)
+            g.setAttribute('id', opts.id);
+        openings.forEach(dir => {
+            const v = DIR_VEC[dir];
+            const p = { x: c.x + v.x * cellSize / 2, y: c.y + v.y * cellSize / 2 };
+            const d = `M ${c.x} ${c.y} L ${p.x} ${p.y}`;
+            const rim = svgEl('path');
+            rim.setAttribute('d', d);
+            rim.setAttribute('class', 'tube-rim');
+            g.appendChild(rim);
+            const outer = svgEl('path');
+            outer.setAttribute('d', d);
+            outer.setAttribute('class', 'tube-outer');
+            g.appendChild(outer);
+            const inner = svgEl('path');
+            inner.setAttribute('d', d);
+            inner.setAttribute('class', 'tube-inner');
+            g.appendChild(inner);
+        });
+        if (!isStraightThrough(new Set(openings))) {
+            const flange = svgEl('circle');
+            flange.setAttribute('cx', String(c.x));
+            flange.setAttribute('cy', String(c.y));
+            flange.setAttribute('r', '15');
+            flange.setAttribute('class', 'flange');
+            g.appendChild(flange);
+            addBolts(g, c.x, c.y, 11);
+        }
+        // invisible hit area covering the whole cell square
+        const hit = svgEl('rect');
+        hit.setAttribute('x', String(gridOriginX + col * cellSize));
+        hit.setAttribute('y', String(gridOriginY + row * cellSize));
+        hit.setAttribute('width', String(cellSize));
+        hit.setAttribute('height', String(cellSize));
+        hit.setAttribute('fill', 'transparent');
+        g.appendChild(hit);
+        if (opts.onClick)
+            g.addEventListener('click', opts.onClick);
+        board.appendChild(g);
+        return g;
+    }
+    function drawBoard() {
+        board.innerHTML = '';
+        drawDefs();
+        const flow = computeFlowState();
+        const startLit = BRANCH_CELL_IDXS.map(idxs => flow.reachedCellIdxs.has(idxs[0]));
+        const endLit = BRANCH_CELL_IDXS.map(idxs => {
+            if (!flow.route)
+                return false;
+            const lastCellKey = flow.route[flow.route.length - 2];
+            return idxs.includes(parseInt(lastCellKey.slice(5), 10));
+        });
+        // decoy pipes on every cell that isn't part of the real network —
+        // rendered identically to real pipes so they can't be told apart by look
+        decoyDefs.forEach((cell, idx) => {
+            renderPipeCell(cell.row, cell.col, cell.shape, decoyStates[idx].steps, {
+                id: `decoy-${idx}`,
+                onClick: () => onDecoyClick(idx),
+            });
+        });
+        // start / end plugs — one valve each, forking out to both independent
+        // branches; each fork lights up the moment water actually reaches it
+        drawForkedPlug('KHỦNG HOẢNG', 'start', startLit);
+        drawForkedPlug('GIẢI PHÁP', 'end', endLit);
+        // the real, solvable network cells — lit as far as they're connected
+        // back to the start, even if the route doesn't reach the end yet
+        cellDefs.forEach((cell, idx) => {
+            renderPipeCell(cell.row, cell.col, cell.shape, cellStates[idx].steps, {
+                id: `cell-${idx}`,
+                onClick: () => onCellClick(idx),
+                solved: flow.reachedCellIdxs.has(idx),
+            });
+        });
+        return flow;
+    }
+    function drawForkedPlug(label, kind, litArray) {
+        const dir = kind === 'start' ? 'left' : 'right';
+        const col = kind === 'start' ? 0 : GRID_COLS - 1;
+        const entryPts = BRANCH_ROWS.map(r => pointOnEdge(r, col, dir));
+        const valve = {
+            x: kind === 'start' ? entryPts[0].x - 90 : entryPts[0].x + 90,
+            y: (entryPts[0].y + entryPts[1].y) / 2,
+        };
+        const g = svgEl('g');
+        entryPts.forEach((p, i) => {
+            const d = `M ${valve.x} ${valve.y} L ${p.x} ${p.y}`;
+            const rim = svgEl('path');
+            rim.setAttribute('d', d);
+            rim.setAttribute('class', 'tube-rim');
+            g.appendChild(rim);
+            const outer = svgEl('path');
+            outer.setAttribute('d', d);
+            outer.setAttribute('class', 'tube-outer');
+            g.appendChild(outer);
+            const inner = svgEl('path');
+            inner.setAttribute('d', d);
+            inner.setAttribute('class', 'tube-inner' + (litArray[i] ? ' fork-lit' : ''));
+            inner.setAttribute('id', `${kind}Fork${i}Inner`);
+            g.appendChild(inner);
+        });
+        const flange = svgEl('circle');
+        flange.setAttribute('cx', String(valve.x));
+        flange.setAttribute('cy', String(valve.y));
+        flange.setAttribute('r', '20');
+        flange.setAttribute('class', 'flange');
+        g.appendChild(flange);
+        addBolts(g, valve.x, valve.y, 15);
+        const face = svgEl('circle');
+        face.setAttribute('cx', String(valve.x));
+        face.setAttribute('cy', String(valve.y));
+        face.setAttribute('r', '9');
+        face.setAttribute('class', 'node-plug-face');
+        face.setAttribute('id', kind === 'start' ? 'startLabelFace' : 'endLabelFace');
+        g.appendChild(face);
+        const text = svgEl('text');
+        text.setAttribute('x', String(valve.x));
+        text.setAttribute('y', String(valve.y - 34));
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('class', 'node-label');
+        text.setAttribute('id', kind === 'start' ? 'startLabel' : 'endLabel');
+        text.textContent = label;
+        g.appendChild(text);
+        board.appendChild(g);
+    }
+    // ---------------------------------------------------------------------
+    // Interaction
+    // ---------------------------------------------------------------------
+    function onCellClick(idx) {
+        if (solved)
+            return;
+        cellStates[idx].steps = (cellStates[idx].steps + 1) % 4;
+        const flow = drawBoard();
+        if (flow.route)
+            onWin(flow.route);
+    }
+    function onDecoyClick(idx) {
+        if (solved)
+            return;
+        decoyStates[idx].steps = (decoyStates[idx].steps + 1) % 4;
+        drawBoard();
+    }
+    function updateHintUI() {
+        mustGet('hintCount').textContent = String(hintsRemaining);
+        mustGet('hintBtn').disabled = hintsRemaining <= 0 || solved;
+    }
+    function giveHint() {
+        if (solved || hintsRemaining <= 0)
+            return;
+        const progress = BRANCH_CELL_IDXS.map(idxs => idxs.filter(isCellHintSolved).length);
+        const branch = progress[0] >= progress[1] ? 0 : 1;
+        const idxs = BRANCH_CELL_IDXS[branch];
+        const targetIdx = idxs.find(idx => !isCellHintSolved(idx));
+        if (targetIdx === undefined)
+            return; // that branch is already fully correct
+        cellStates[targetIdx].steps = stepsForTarget(cellDefs[targetIdx].shape, hintTargetDirs[targetIdx]);
+        hintsRemaining--;
+        timeLeft = Math.max(0, timeLeft - HINT_TIME_COST);
+        updateTimerUI();
+        drawBoard();
+        const el = document.getElementById(`cell-${targetIdx}`);
+        if (el) {
+            el.classList.add('hint-flash');
+            setTimeout(() => el.classList.remove('hint-flash'), 900);
+        }
+        updateHintUI();
+        const flow = computeFlowState();
+        if (flow.route) {
+            onWin(flow.route);
+        }
+        else if (timeLeft <= 0) {
+            onTimeUp();
+        }
+    }
+    function onWin(route) {
+        solved = true;
+        if (timerInterval !== null)
+            clearInterval(timerInterval);
+        updateHintUI();
+        mustGet('startLabelFace').classList.add('solved');
+        mustGet('endLabelFace').classList.add('solved');
+        mustGet('startLabel').classList.add('solved');
+        mustGet('endLabel').classList.add('solved');
+        const statusMsg = mustGet('statusMsg');
+        statusMsg.textContent = 'Luồng chảy đã được khơi thông!';
+        statusMsg.className = 'msg success';
+        animateSpark(route, () => {
+            showOverlay('success', '🎉 Chúc mừng IRIS tròn 15 tuổi! Trong khủng hoảng, tư duy Sáng tạo giúp chúng ta linh hoạt xoay chuyển tình thế, kết nối nguồn lực để khơi thông bế tắc — đúng như hành trình 15 năm "Chung một nhịp đập, Chia sẻ thành công" của IRIS.');
+            launchConfetti();
+        });
+    }
+    function animateSpark(route, onDone) {
+        const firstIdx = parseInt(route[1].slice(5), 10);
+        const lastIdx = parseInt(route[route.length - 2].slice(5), 10);
+        const startRow = cellDefs[firstIdx].row;
+        const endRow = cellDefs[lastIdx].row;
+        void startRow;
+        void endRow; // kept for readability/future use
+        const startEntries = BRANCH_ROWS.map(r => pointOnEdge(r, 0, 'left'));
+        const startValve = { x: startEntries[0].x - 90, y: (startEntries[0].y + startEntries[1].y) / 2 };
+        const endEntries = BRANCH_ROWS.map(r => pointOnEdge(r, GRID_COLS - 1, 'right'));
+        const endValve = { x: endEntries[0].x + 90, y: (endEntries[0].y + endEntries[1].y) / 2 };
+        const waypoints = route.map((key) => {
+            if (key === 'START')
+                return startValve;
+            if (key === 'END')
+                return endValve;
+            const idx = parseInt(key.slice(5), 10);
+            const cell = cellDefs[idx];
+            return cellCenter(cell.row, cell.col);
+        });
+        const spark = svgEl('circle');
+        spark.setAttribute('r', '8');
+        spark.setAttribute('fill', 'var(--flow-cyan, #2FE0FF)');
+        spark.setAttribute('class', 'spark');
+        board.appendChild(spark);
+        const segDur = 160; // ms per segment
+        let seg = 0;
+        function step() {
+            if (seg >= waypoints.length - 1) {
+                onDone();
+                return;
+            }
+            const p1 = waypoints[seg], p2 = waypoints[seg + 1];
+            const start = performance.now();
+            function frame(now) {
+                const t = Math.min(1, (now - start) / segDur);
+                spark.setAttribute('cx', String(p1.x + (p2.x - p1.x) * t));
+                spark.setAttribute('cy', String(p1.y + (p2.y - p1.y) * t));
+                if (t < 1)
+                    requestAnimationFrame(frame);
+                else {
+                    seg++;
+                    step();
+                }
+            }
+            requestAnimationFrame(frame);
+        }
+        step();
+    }
+    function launchConfetti() {
+        const layer = mustGet('confettiLayer');
+        layer.innerHTML = '';
+        const colors = ['#22C7A9', '#2E6BE6', '#FFD166', '#EAF1FB', '#2FE0FF'];
+        const count = 90;
+        for (let i = 0; i < count; i++) {
+            const el = document.createElement('div');
+            el.className = 'confetti-piece';
+            const size = 6 + Math.random() * 6;
+            const duration = 2.4 + Math.random() * 1.8;
+            const delay = Math.random() * 0.6;
+            el.style.left = `${Math.random() * 100}vw`;
+            el.style.width = `${size}px`;
+            el.style.height = `${size * 1.6}px`;
+            el.style.background = colors[Math.floor(Math.random() * colors.length)];
+            el.style.animationDuration = `${duration}s`;
+            el.style.animationDelay = `${delay}s`;
+            el.style.transform = `rotate(${Math.random() * 360}deg)`;
+            layer.appendChild(el);
+        }
+        setTimeout(() => { layer.innerHTML = ''; }, 4500);
+    }
+    function showOverlay(kind, message) {
+        const overlay = mustGet('overlay');
+        const title = mustGet('overlayTitle');
+        const msg = mustGet('overlayMsg');
+        if (kind === 'success') {
+            title.textContent = 'Khơi thông thành công!';
+            title.className = 'overlay-title success';
+        }
+        else {
+            title.textContent = 'Hết giờ — bế tắc vẫn còn';
+            title.className = 'overlay-title fail';
+        }
+        msg.textContent = message;
+        overlay.classList.add('show');
+    }
+    function hideOverlay() {
+        mustGet('overlay').classList.remove('show');
+    }
+    function onTimeUp() {
+        solved = true;
+        if (timerInterval !== null)
+            clearInterval(timerInterval);
+        updateHintUI();
+        const statusMsg = mustGet('statusMsg');
+        statusMsg.textContent = 'Hết thời gian — hãy thử lại.';
+        statusMsg.className = 'msg fail';
+        showOverlay('fail', 'Đôi khi bế tắc cần thêm một góc nhìn mới. Hãy thử lại và xoay chuyển nhanh hơn.');
+    }
+    function startTimer() {
+        timeLeft = TOTAL_TIME;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerUI();
+            if (timeLeft <= 0) {
+                timeLeft = 0;
+                updateTimerUI();
+                onTimeUp();
+            }
+        }, 1000);
+    }
+    function updateTimerUI() {
+        mustGet('timerNum').textContent = String(timeLeft);
+        const bar = mustGet('timerBar');
+        const frac = timeLeft / TOTAL_TIME;
+        const circumference = 150.8;
+        bar.style.strokeDashoffset = String(circumference * (1 - frac));
+        bar.style.stroke = frac < 0.25 ? '#FF6B6B' : 'var(--warn-amber)';
+    }
+    function resetGame() {
+        initState();
+        drawBoard();
+        hideOverlay();
+        const statusMsg = mustGet('statusMsg');
+        statusMsg.textContent = 'Nhấn vào từng đoạn ống để xoay 90°.';
+        statusMsg.className = 'msg';
+        mustGet('startLabel').classList.remove('solved');
+        mustGet('endLabel').classList.remove('solved');
+        mustGet('startLabelFace').classList.remove('solved');
+        mustGet('endLabelFace').classList.remove('solved');
+        updateHintUI();
+        startTimer();
+    }
+    mustGet('retryBtn').addEventListener('click', resetGame);
+    mustGet('hintBtn').addEventListener('click', giveHint);
+    // init
+    initState();
+    drawBoard();
+    updateHintUI();
+    startTimer();
+})();
+
+</script>
+</body>
+</html>
